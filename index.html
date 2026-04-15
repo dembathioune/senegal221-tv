@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>S221 TV - Télévision Sénégalaise en Direct</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+ 
+  <style>
+    body { font-family: 'Segoe UI', system-ui, sans-serif; }
+    
+    .hero-bg {
+      position: relative;
+      height: 100vh;
+      overflow: hidden;
+    }
+    .hero-video {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: -1;
+    }
+    .hero-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(rgba(0,0,0,0.75), rgba(0,0,0,0.85));
+      z-index: 1;
+    }
+
+    .live-dot {
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0% { opacity: 1; }
+      50% { opacity: 0.4; }
+      100% { opacity: 1; }
+    }
+
+    .video-container {
+      position: relative;
+      padding-top: 56.25%;
+    }
+    .video-container iframe, .video-container video {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+    }
+
+    .horizontal-scroll {
+      overflow-x: auto;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+    }
+    .horizontal-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .scroll-item {
+      transition: all 0.4s ease;
+    }
+    .scroll-item:hover {
+      transform: scale(1.08);
+      z-index: 10;
+    }
+  </style>
+</head>
+<body class="bg-gray-950 text-white">
+
+  <!-- NAVBAR -->
+  <nav class="bg-black sticky top-0 z-50 border-b border-red-600">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="bg-red-600 text-white font-bold text-3xl px-4 py-1 rounded">S221</div>
+        <div>
+          <span class="text-xl font-bold">S221 TV</span>
+          <p class="text-xs text-gray-400 -mt-1">La Voix du Sénégal</p>
+        </div>
+      </div>
+
+      <div class="hidden md:flex items-center gap-8 text-lg">
+        <a href="#" class="hover:text-red-500 transition">Accueil</a>
+        <a href="#" class="hover:text-red-500 transition">Live</a>
+        <a href="#" class="hover:text-red-500 transition">Émissions</a>
+        <a href="#" class="hover:text-red-500 transition">Replay</a>
+        <a href="#" class="hover:text-red-500 transition">Actualités</a>
+        <a href="#" class="hover:text-red-500 transition">Sport</a>
+      </div>
+
+      <button onclick="toggleLive()" class="bg-red-600 hover:bg-red-700 px-6 py-2 rounded-full font-semibold flex items-center gap-2">
+        <i class="fas fa-circle live-dot text-xs"></i>
+        <span>DIRECT</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- HERO avec VIDÉO D'ACCUEIL -->
+  <header class="hero-bg flex items-center relative">
+    <!-- Vidéo d'arrière-plan -->
+    <video class="hero-video" autoplay muted loop playsinline>
+      <source src="koor.mp4" type="video/mp4">
+      Votre navigateur ne supporte pas la vidéo.
+    </video>
+
+    <!-- Overlay sombre -->
+    <div class="hero-overlay"></div>
+
+    <!-- Contenu -->
+    <div class="max-w-7xl mx-auto px-6 text-center z-10 relative">
+      <div class="inline-flex items-center bg-black/70 px-5 py-2 rounded-full mb-6">
+        <i class="fas fa-circle text-red-500 mr-2 live-dot"></i>
+        <span class="font-bold">EN DIRECT MAINTENANT</span>
+      </div>
+      <h1 class="text-6xl md:text-7xl font-bold mb-4">S221 TV</h1>
+      <p class="text-2xl md:text-3xl">L’info • Le buzz • Le divertissement sénégalais</p>
+      
+      <button onclick="toggleLive()" class="mt-10 bg-red-600 hover:bg-red-700 text-2xl font-bold px-12 py-6 rounded-2xl flex items-center gap-4 mx-auto">
+        <i class="fas fa-play"></i> REGARDER EN DIRECT
+      </button>
+    </div>
+  </header>
+
+  <!-- PLAYER LIVE -->
+  <div id="livePlayer" class="hidden fixed inset-0 bg-black z-[100] flex items-center justify-center">
+    <div class="w-full max-w-6xl mx-4">
+      <div class="flex justify-between bg-gray-900 px-4 py-3">
+        <h2 class="text-xl font-bold">S221 TV — DIRECT</h2>
+        <button onclick="toggleLive()" class="text-4xl hover:text-red-500">✕</button>
+      </div>
+      <div class="video-container bg-black">
+        <iframe id="liveFrame" src="https://www.youtube.com/embed/RWNxLrl0XpU?autoplay=1" 
+                frameborder="0" allowfullscreen allow="autoplay"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- GRILLE PROGRAMMES -->
+  <section class="max-w-7xl mx-auto px-6 py-12">
+    <h2 class="text-3xl font-bold mb-8 flex items-center gap-3"><i class="fas fa-clock"></i> PROGRAMME S221 TV</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="programGrid"></div>
+  </section>
+
+  <!-- DÉFILEMENT D'IMAGES -->
+  <section class="bg-gray-900 py-16 overflow-hidden">
+    <div class="max-w-7xl mx-auto px-6">
+      <h2 class="text-3xl font-bold mb-8">Moments 221</h2>
+      <div id="horizontalScroll" class="horizontal-scroll flex gap-6 pb-8"></div>
+    </div>
+  </section>
+
+  <!-- DERNIÈRES ÉMISSIONS -->
+  <section class="py-12">
+    <div class="max-w-7xl mx-auto px-6">
+      <h2 class="text-3xl font-bold mb-8">Dernières Émissions</h2>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+        <div class="group cursor-pointer"><img src="foba.jpeg" class="rounded-xl w-full"><p class="mt-3 font-semibold">La Voix de l'Etudiant</p></div>
+        <div class="group cursor-pointer"><img src="kaay.jpeg" class="rounded-xl w-full"><p class="mt-3 font-semibold">Kaay Setsima</p></div>
+        <div class="group cursor-pointer"><img src="korgui.jpeg" class="rounded-xl w-full"><p class="mt-3 font-semibold">Religion</p></div>
+        <div class="group cursor-pointer"><img src="mara.jpeg" class="rounded-xl w-full"><p class="mt-3 font-semibold">Sport 221</p></div>
+        <div class="group cursor-pointer"><img src="keurg.jpeg" class="rounded-xl w-full"><p class="mt-3 font-semibold">Sport 221</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="bg-black py-12 text-center">
+    <div class="text-4xl font-bold mb-4">S221 TV</div>
+    <p class="text-gray-400">© 2026 S221 TV - Tous droits réservés</p>
+  </footer>
+
+  <script>
+    const programs = [
+      { time: "Dimanche", title: "La Voix de l'Etudiant", duration: "30 min" },
+      { time: "Lundi", title: "Kaay Setsima", duration: "1h" },
+      { time: "Vendredi", title: "Religion", duration: "45 min" },
+      { time: "Samedi", title: "Sport 221", duration: "1h" },
+      { time: "tous les jours", title: "Reportage et Chronique", duration: "45 min" },
+    ];
+
+    function loadPrograms() {
+      const container = document.getElementById('programGrid');
+      container.innerHTML = programs.map(p => `
+        <div class="bg-gray-900 rounded-2xl overflow-hidden hover:scale-105 transition">
+          <div class="bg-gray-800 px-4 py-3 flex justify-between">
+            <span class="font-mono text-red-400">${p.time}</span>
+            <span class="text-xs bg-gray-700 px-3 py-1 rounded">${p.duration}</span>
+          </div>
+          <div class="p-6">
+            <h3 class="text-xl font-semibold">${p.title}</h3>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    const moments = [
+      {img: "touba.webp", title: "Tournage à Touba"},
+      {img: "Dakar-Fashion-1.jpg", title: "Dakar Fashion"},
+      {img: "senegal.jpeg", title: "Match Sénégal"},
+      {img: "shifo.jpeg", title: "Célébrités 221"},
+      {img: "ker.jpg", title: "Festival de théâtre"},
+      {img: "mkf.jpg", title: "Studio S221"},
+    ];
+
+    function loadHorizontalScroll() {
+      const container = document.getElementById('horizontalScroll');
+      container.innerHTML = moments.map(m => `
+        <div class="scroll-item min-w-[320px] md:min-w-[420px] bg-gray-800 rounded-3xl overflow-hidden">
+          <img src="${m.img}" class="w-full h-64 object-cover">
+          <div class="p-5">
+            <p class="font-semibold text-lg">${m.title}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleLive() {
+      const player = document.getElementById('livePlayer');
+      player.classList.toggle('hidden');
+    }
+
+    window.onload = () => {
+      loadPrograms();
+      loadHorizontalScroll();
+    };
+  </script>
+</body>
+</html>
